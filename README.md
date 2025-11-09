@@ -1,50 +1,42 @@
-# Terraform Configuration for Valkey ElastiCache Cluster
-This Terraform configuration creates a Valkey ElastiCache cluster in AWS, along with the necessary networking components.
+# Terraform Configuration for AWS Valkey ElastiCache Cluster
+This Terraform configuration creates a Valkey (Redis-compatible) ElastiCache cluster on AWS, along with the necessary networking components.
 
 ## Prerequisites
-* AWS account with the necessary credentials
+* AWS account with necessary credentials
 * Terraform installed on your machine
 
 ## Usage
-1. Initialize the Terraform working directory by running `terraform init`
-2. Review the configuration by running `terraform plan`
-3. Apply the configuration by running `terraform apply`
+1. Clone the repository to your local machine.
+2. Navigate to the repository directory.
+3. Initialize Terraform using `terraform init`.
+4. Apply the Terraform configuration using `terraform apply`.
+5. Verify the resources created using `terraform show`.
 
-## Configuration
-The configuration consists of three separate Terraform files:
-* `main.tf`: defines the resources to be created
-* `variables.tf`: defines the input variables for the configuration
-* `output.tf`: defines the output values for the created resources
-
-## Created Resources
-* VPC with CIDR block 10.120.0.0/16
-* Public subnet with CIDR block 10.120.10.0/24
+## Resources Created
+* VPC (aidevops-vpc-valkey)
+* Public Subnet (aidevops-vpc-valkey-pubsubnet)
 * Internet Gateway
 * Route Table
 * Route Table Association
-* Security Group allowing inbound access on port 6379 and outbound access to all ports
-* ElastiCache subnet group
-* Valkey ElastiCache cluster with the following configuration:
-	+ Engine: valkey
-	+ Engine version: latest supported version
-	+ Node type: cache.t3.micro
-	+ Number of cache nodes: 1
-	+ Parameter group: default.valkey7
-	+ Subnet group: aidevops-valkey-subnetgrp
-	+ Security group: aidevops-sg-valkey
+* Security Group (aidevops-sg-valkey)
+* ElastiCache Subnet Group (aidevops-valkey-subnetgrp)
+* ElastiCache Cluster (aidevops-valkey-cluster)
 
-## Output
-The configuration outputs the following values:
-* ElastiCache cluster ID
-* Primary endpoint address
-* Port number
+## Configuration Files
+* main.tf: Defines the AWS resources to be created.
+* variables.tf: Defines the input variables for the Terraform configuration.
+* output.tf: Defines the output values for the Terraform configuration.
+
+## Outputs
+* ElastiCache Cluster ID
+* Primary Endpoint Address
+* Port Number
 * VPC ID
 * Subnet ID
 
-## Files
-* `main.tf`: contains the main Terraform configuration
-* `variables.tf`: contains the input variables for the configuration
-* `output.tf`: contains the output values for the created resources
-
-## Example Use Case
-This configuration can be used to create a Valkey ElastiCache cluster in AWS, along with the necessary networking components, and output the cluster ID, primary endpoint address, port number, VPC ID, and subnet ID.
+## Notes
+* The configuration uses the us-east-1 AWS region.
+* The VPC CIDR is 10.120.0.0/16.
+* The Public Subnet CIDR is 10.120.10.0/24.
+* The Security Group allows inbound access on port 6379 (Valkey) and outbound access to all ports.
+* The ElastiCache Cluster uses the valkey engine with the latest supported version, and a single cache.t3.micro node.
