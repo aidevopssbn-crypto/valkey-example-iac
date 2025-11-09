@@ -2,51 +2,51 @@ provider "aws" {
   region = "us-east-1"
 }
 
-resource "aws_vpc" "this" {
-  cidr_block = "10.120.0.0/16"
+resource "aws_vpc" "valkey_vpc" {
+  cidr_block = var.vpc_cidr
   tags = {
-    Name = "aidevops-vpc-valkey"
+    Name = var.vpc_name
   }
 }
 
-resource "aws_subnet" "this" {
-  vpc_id            = aws_vpc.this.id
-  cidr_block        = "10.120.10.0/24"
+resource "aws_subnet" "valkey_public_subnet" {
+  vpc_id            = aws_vpc.valkey_vpc.id
+  cidr_block        = var.public_subnet_cidr
   availability_zone = "us-east-1a"
   tags = {
-    Name = "aidevops-vpc-valkey-pubsubnet"
+    Name = var.public_subnet_name
   }
 }
 
-resource "aws_internet_gateway" "this" {
-  vpc_id = aws_vpc.this.id
+resource "aws_internet_gateway" "valkey_igw" {
+  vpc_id = aws_vpc.valkey_vpc.id
   tags = {
-    Name = "aidevops-igw"
+    Name = "aidevops-igw-valkey"
   }
 }
 
-resource "aws_route_table" "this" {
-  vpc_id = aws_vpc.this.id
+resource "aws_route_table" "valkey_route_table" {
+  vpc_id = aws_vpc.valkey_vpc.id
   tags = {
-    Name = "aidevops-rt"
+    Name = "aidevops-rt-valkey"
   }
 }
 
-resource "aws_route" "this" {
-  route_table_id         = aws_route_table.this.id
+resource "aws_route" "valkey_route" {
+  route_table_id         = aws_route_table.valkey_route_table.id
   destination_cidr_block = "0.0.0.0/0"
-  gateway_id             = aws_internet_gateway.this.id
+  gateway_id             = aws_internet_gateway.valkey_igw.id
 }
 
-resource "aws_route_table_association" "this" {
-  subnet_id      = aws_subnet.this.id
-  route_table_id = aws_route_table.this.id
+resource "aws_route_table_association" "valkey_route_table_assoc" {
+  subnet_id      = aws_subnet.valkey_public_subnet.id
+  route_table_id = aws_route_table.valkey_route_table.id
 }
 
-resource "aws_security_group" "this" {
-  name        = "aidevops-sg-valkey"
+resource "aws_security_group" "valkey_sg" {
+  name        = var.security_group_name
   description = "Allow inbound access on port 6379 and outbound access to all ports"
-  vpc_id      = aws_vpc.this.id
+  vpc_id      = aws_vpc.valkey_vpc.id
   ingress {
     from_port   = 6379
     to_port     = 6379
@@ -60,24 +60,24 @@ resource "aws_security_group" "this" {
     cidr_blocks = ["0.0.0.0/0"]
   }
   tags = {
-    Name = "aidevops-sg-valkey"
+    Name = var.security_group_name
   }
 }
 
-resource "aws_elasticache_subnet_group" "this" {
-  name        = "aidevops-valkey-subnetgrp"
+resource "aws_elasticache_subnet_group" "valkey_subnet_group" {
+  name        = var.elasticache_subnet_group_name
   description = "ElastiCache subnet group"
-  subnet_ids = [aws_subnet.this.id]
+  subnet_ids = [aws_subnet.valkey_public_subnet.id]
 }
 
-resource "aws_elasticache_cluster" "this" {
-  cluster_id           = "aidevops-valkey-cluster"
-  engine               = "valkey"
-  engine_version        = "latest"
-  node_type            = "cache.t3.micro"
-  num_cache_nodes      = 1
-  parameter_group_name = "default.valkey7"
-  port                 = 6379
-  subnet_group_name    = aws_elasticache_subnet_group.this.name
-  security_group_ids   = [aws_security_group.this.id]
+resource "aws_elasticache_cluster" "valkey_cluster" {
+  cluster_id           = var.elasticache_cluster_name
+  engine               = var.engine
+  engine_version       = var.engine_version
+  node_type            = var.node_type
+  num_cache_nodes       = var.num_cache_nodes
+  parameter_group_name = var.parameter_group_name
+  subnet_group_name    = var.elasticache_subnet_group_name
+  security_group_ids   = [aws_security_group.valkey_sg.id]
+  port                 = var.port
 }
