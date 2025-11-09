@@ -1,41 +1,42 @@
-# Terraform Configuration for Valkey ElastiCache Cluster
-This repository contains Terraform configuration files to create a Valkey ElastiCache cluster on AWS.
+# Terraform Configuration for AWS ElastiCache Cluster
+This Terraform configuration creates an AWS VPC, public subnet, and necessary networking components, then sets up a Valkey (Redis-compatible) ElastiCache cluster.
 
 ## Prerequisites
+* AWS account with necessary permissions
 * Terraform installed on your machine
-* AWS account with necessary credentials
 
-## Step-by-Step Instructions
-1. Clone the repository to your local machine
-2. Navigate to the repository directory
-3. Initialize Terraform using `terraform init`
-4. Review the Terraform plan using `terraform plan`
-5. Apply the Terraform configuration using `terraform apply`
+## Usage
+1. Clone the repository to your local machine.
+2. Navigate to the repository directory in your terminal/command prompt.
+3. Initialize the Terraform working directory by running `terraform init`.
+4. Review the configuration files (`main.tf`, `variables.tf`, `output.tf`) to ensure they meet your requirements.
+5. Apply the configuration by running `terraform apply`.
+6. Verify the resources created in your AWS account.
 
-## Terraform Files
-The repository contains three Terraform files:
-* `main.tf`: defines the AWS resources to be created
-* `variables.tf`: defines input variables for the Terraform configuration
-* `output.tf`: defines output values for the created resources
+## Configuration Files
+* `main.tf`: Defines the AWS VPC, public subnet, networking components, security group, ElastiCache subnet group, and ElastiCache cluster.
+* `variables.tf`: Defines input variables for the configuration.
+* `output.tf`: Defines output values for the ElastiCache cluster ID, primary endpoint address, port number, VPC ID, and subnet ID.
 
-## Created Resources
-The Terraform configuration creates the following resources:
-* VPC with CIDR block 10.120.0.0/16
-* Public subnet with CIDR block 10.120.10.0/24
-* Internet Gateway
-* Route Table
-* Route Table Association
-* Security group allowing inbound access on port 6379 and outbound access to all ports
+## Resources Created
+* VPC
+* Public subnet
+* Internet gateway
+* Route table
+* Route table association
+* Security group
 * ElastiCache subnet group
-* Valkey ElastiCache cluster with one cache node
+* ElastiCache cluster
 
 ## Output Values
-The Terraform configuration outputs the following values:
 * ElastiCache cluster ID
 * Primary endpoint address
 * Port number
 * VPC ID
 * Subnet ID
 
-## Example Usage
-To use this Terraform configuration, simply clone the repository, initialize Terraform, review the plan, and apply the configuration. The output values will be displayed after applying the configuration.
+## Notes
+* This configuration uses the AWS region "us-east-1".
+* The VPC CIDR is set to "10.120.0.0/16" and the public subnet CIDR is set to "10.120.10.0/24".
+* The security group allows inbound access on port 6379 (Valkey) and outbound access to all ports.
+* The ElastiCache cluster uses the Valkey engine with the latest supported version, a node type of "cache.t3.micro", and a parameter group of "default.valkey7".
