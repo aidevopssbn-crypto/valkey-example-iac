@@ -10,8 +10,8 @@ resource "aws_vpc" "this" {
 }
 
 resource "aws_subnet" "this" {
-  cidr_block = var.public_subnet_cidr
-  vpc_id     = aws_vpc.this.id
+  vpc_id            = aws_vpc.this.id
+  cidr_block        = var.public_subnet_cidr
   availability_zone = "us-east-1a"
   tags = {
     Name = var.public_subnet_name
@@ -21,14 +21,14 @@ resource "aws_subnet" "this" {
 resource "aws_internet_gateway" "this" {
   vpc_id = aws_vpc.this.id
   tags = {
-    Name = "aidevops-igw"
+    Name = var.vpc_name
   }
 }
 
 resource "aws_route_table" "this" {
   vpc_id = aws_vpc.this.id
   tags = {
-    Name = "aidevops-rt"
+    Name = var.vpc_name
   }
 }
 
@@ -44,9 +44,7 @@ resource "aws_route_table_association" "this" {
 }
 
 resource "aws_security_group" "this" {
-  name        = var.security_group_name
-  description = "Allow inbound access on port 6379"
-  vpc_id      = aws_vpc.this.id
+  vpc_id = aws_vpc.this.id
   ingress {
     from_port   = 6379
     to_port     = 6379
@@ -65,19 +63,18 @@ resource "aws_security_group" "this" {
 }
 
 resource "aws_elasticache_subnet_group" "this" {
-  name        = var.elasticache_subnet_group_name
-  description = "ElastiCache subnet group"
+  name       = var.elasticache_subnet_group_name
   subnet_ids = [aws_subnet.this.id]
 }
 
 resource "aws_elasticache_cluster" "this" {
   cluster_id           = var.elasticache_cluster_name
-  engine               = "valkey"
-  engine_version       = "latest"
-  node_type            = "cache.t3.micro"
-  num_cache_nodes      = 1
-  parameter_group_name = "default.valkey7"
-  port                 = 6379
-  subnet_group_name    = aws_elasticache_subnet_group.this.name
+  engine               = var.engine
+  engine_version        = var.engine_version
+  node_type            = var.node_type
+  num_cache_nodes      = var.num_cache_nodes
+  parameter_group_name = var.parameter_group_name
+  subnet_group_name   = var.elasticache_subnet_group_name
   security_group_ids   = [aws_security_group.this.id]
+  port                 = var.port
 }

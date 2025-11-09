@@ -3,7 +3,7 @@ output "elasticache_cluster_id" {
 }
 
 output "primary_endpoint_address" {
-  value = aws_elasticache_cluster.this.cache_nodes[0].address
+  value = aws_elasticache_cluster.this.cluster_address
 }
 
 output "port_number" {
